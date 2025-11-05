@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authorized Pentest Interface | Network Reconnaissance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0d1b2a;
+            --secondary: #1b263b;
+            --accent: #415a77;
+            --highlight: #778da9;
+            --text: #e0e1dd;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --terminal-bg: #0a1929;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary), #000a1a);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--accent);
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--highlight);
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(to right, var(--highlight), var(--text));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+        
+        .auth-status {
+            background: rgba(65, 90, 119, 0.3);
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--accent);
+        }
+        
+        .auth-status i {
+            color: var(--success);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .panel {
+            background: rgba(27, 38, 59, 0.6);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--accent);
+            backdrop-filter: blur(10px);
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--accent);
+        }
+        
+        .panel-title {
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel-title i {
+            color: var(--highlight);
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(13, 27, 42, 0.7);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        
+        button {
+            background: linear-gradient(135deg, var(--accent), #5c7cba);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(65, 90, 119, 0.4);
+        }
+        
+        button.execute {
+            background: linear-gradient(135deg, var(--success), #34d399);
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+        
+        .scan-results {
+            margin-top: 20px;
+        }
+        
+        .device-card {
+            background: rgba(13, 27, 42, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+        
+        .device-card:hover {
+            transform: translateX(5px);
+            border-color: var(--highlight);
+        }
+        
+        .device-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .device-ip {
+            font-weight: 600;
+            color: var(--highlight);
+        }
+        
+        .device-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: rgba(74, 222, 128, 0.2);
+            color: var(--success);
+        }
+        
+        .device-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .detail-label {
+            font-size: 0.8rem;
+            color: var(--highlight);
+            margin-bottom: 3px;
+        }
+        
+        .terminal-container {
+            background: var(--terminal-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            border: 1px solid var(--accent);
+        }
+        
+        .terminal-line {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+        
+        .term-command {
+            color: var(--success);
+        }
+        
+        .term-output {
+            color: var(--text);
+        }
+        
+        .term-error {
+            color: var(--danger);
+        }
+        
+        .term-success {
+            color: var(--success);
+        }
+        
+        .term-warning {
+            color: var(--warning);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: rgba(65, 90, 119, 0.3);
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        
+        .tab.active {
+            background: var(--secondary);
+            border: 1px solid var(--accent);
+            border-bottom: none;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(13, 27, 42, 0.7);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--highlight));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(13, 27, 42, 0.5);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--accent);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: var(--highlight);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--highlight);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            border-top: 1px solid var(--accent);
+            font-size: 0.9rem;
+            color: var(--highlight);
+        }
+        
+        @media (max-width: 992px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>AUTHORIZED PENETRATION TESTING INTERFACE</h1>
+            </div>
+            <div class="auth-status">
+                <i class="fas fa-check-circle"></i>
+                <span>Authorization Status: Active</span>
+            </div>
+        </header>
+        
+        <div class="dashboard">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title"><i class="fas fa-cog"></i> Configuration Panel</h2>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab active" data-tab="scan">Network Scan</div>
+                    <div class="tab" data-tab="devices">Device Enumeration</div>
+                    <div class="tab" data-tab="exploits">Vulnerability Check</div>
+                </div>
+                
+                <div class="tab-content active" id="scan-tab">
+                    <div class="control-group">
+                        <label for="targetRange"><i class="fas fa-network-wired"></i> Target Range</label>
+                        <input type="text" id="targetRange" placeholder="192.168.1.0/24" value="192.168.1.0/24">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="scanType"><i class="fas fa-search"></i> Scan Type</label>
+                        <select id="scanType">
+                            <option value="quick">Quick Scan (Top 100 ports)</option>
+                            <option value="full">Full Scan (All ports)</option>
+                            <option value="os">OS Detection</option>
+                            <option value="vuln">Vulnerability Scan</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="timing"><i class="fas fa-tachometer-alt"></i> Timing Template</label>
+                        <select id="timing">
+                            <option value="T3">Normal (T3)</option>
+                            <option value="T2">Polite (T2)</option>
+                            <option value="T4">Aggressive (T4)</option>
+                            <option value="T5">Insane (T5)</option>
+                        </select>
+                    </div>
+                    
+                    <button class="execute" id="startScan">
+                        <i class="fas fa-play"></i> Execute Network Scan
+                    </button>
+                </div>
+                
+                <div class="tab-content" id="devices-tab">
+                    <div class="control-group">
+                        <label for="deviceIP"><i class="fas fa-laptop"></i> Device IP Address</label>
+                        <input type="text" id="deviceIP" placeholder="192.168.1.105" value="192.168.1.105">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="enumType"><i class="fas fa-list"></i> Enumeration Type</label>
+                        <select id="enumType">
+                            <option value="services">Service Enumeration</option>
+                            <option value="users">User Enumeration</option>
+                            <option value="shares">Share Enumeration</option>
+                            <option value="full">Complete Enumeration</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="credentials"><i class="fas fa-key"></i> Credentials (Optional)</label>
+                        <input type="text" id="credentials" placeholder="username:password">
+                    </div>
+                    
+                    <button class="execute" id="enumerateDevice">
+                        <i class="fas fa-binoculars"></i> Enumerate Device
+                    </button>
+                </div>
+                
+                <div class="tab-content" id="exploits-tab">
+                    <div class="control-group">
+                        <label for="targetExploit"><i class="fas fa-bug"></i> Target System</label>
+                        <input type="text" id="targetExploit" placeholder="192.168.1.100:80" value="192.168.1.100:80">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="exploitType"><i class="fas fa-skull-crossbones"></i> Exploit Category</label>
+                        <select id="exploitType">
+                            <option value="web">Web Application</option>
+                            <option value="service">Service Exploit</option>
+                            <option value="buffer">Buffer Overflow</option>
+                            <option value="privilege">Privilege Escalation</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="exploitMethod"><i class="fas fa-code"></i> Method</label>
+                        <select id="exploitMethod">
+                            <option value="manual">Manual Selection</option>
+                            <option value="auto">Auto-Detect</option>
+                            <option value="msf">Metasploit Integration</option>
+                        </select>
+                    </div>
+                    
+                    <button class="execute" id="runExploit">
+                        <i class="fas fa-bolt"></i> Run Vulnerability Check
+                    </button>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title"><i class="fas fa-chart-network"></i> Network Intelligence</h2>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress" id="scanProgress" style="width: 35%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-server fa-2x"></i>
+                        <div class="stat-value" id="deviceCount">12</div>
+                        <div class="stat-label">Devices Found</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-plug fa-2x"></i>
+                        <div class="stat-value" id="openPorts">42</div>
+                        <div class="stat-label">Open Ports</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        <div class="stat-value" id="vulnCount">7</div>
+                        <div class="stat-label">Vulnerabilities</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-shield-virus fa-2x"></i>
+                        <div class="stat-value" id="protectedCount">5</div>
+                        <div class="stat-label">Protected Services</div>
+                    </div>
+                </div>
+                
+                <div class="scan-results">
+                    <h3><i class="fas fa-hdd"></i> Detected Devices</h3>
+                    
+                    <div class="device-card">
+                        <div class="device-header">
+                            <div class="device-ip">192.168.1.1</div>
+                            <div class="device-status status-active">Active</div>
+                        </div>
+                        <div class="device-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Hostname</span>
+                                <span>gateway.home</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">MAC</span>
+                                <span>00:1A:2B:3C:4D:5E</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Services</span>
+                                <span>HTTP, DNS, DHCP</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">OS</span>
+                                <span>Linux 4.19</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="device-card">
+                        <div class="device-header">
+                            <div class="device-ip">192.168.1.105</div>
+                            <div class="device-status status-active">Active</div>
+                        </div>
+                        <div class="device-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Hostname</span>
+                                <span>workstation-01</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">MAC</span>
+                                <span>AA:BB:CC:DD:EE:FF</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Services</span>
+                                <span>SSH, SMB, RDP</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">OS</span>
+                                <span>Windows 10 Pro</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="device-card">
+                        <div class="device-header">
+                            <div class="device-ip">192.168.1.203</div>
+                            <div class="device-status status-active">Active</div>
+                        </div>
+                        <div class="device-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Hostname</span>
+                                <span>nas-storage</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">MAC</span>
+                                <span>12:34:56:78:90:AB</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Services</span>
+                                <span>FTP, SMB, AFP</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">OS</span>
+                                <span>FreeNAS 11.3</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title"><i class="fas fa-terminal"></i> Command Execution Terminal</h2>
+            </div>
+            
+            <div class="terminal-container" id="terminalOutput">
+                <div class="terminal-line"><span class="term-command">> pentest_framework --authorized-mode</span></div>
+                <div class="terminal-line"><span class="term-output">[INFO] Authorization token validated for network scope 192.168.1.0/24</span></div>
+                <div class="terminal-line"><span class="term-output">[INFO] Loading reconnaissance modules...</span></div>
+                <div class="terminal-line"><span class="term-success">[SUCCESS] Modules loaded: network_discovery, service_enumeration, vulnerability_scanner</span></div>
+                <div class="terminal-line"><span class="term-command">> scan_network --target 192.168.1.0/24 --ports 22,80,443,3389</span></div>
+                <div class="terminal-line"><span class="term-output">[DISCOVERY] Host 192.168.1.1 is alive (0.54ms latency)</span></div>
+                <div class="terminal-line"><span class="term-output">[DISCOVERY] Host 192.168.1.105 is alive (2.12ms latency)</span></div>
+                <div class="terminal-line"><span class="term-output">[SCAN] Port 22/tcp open on 192.168.1.105 (SSH-2.0-OpenSSH_7.9p1)</span></div>
+                <div class="terminal-line"><span class="term-output">[SCAN] Port 3389/tcp open on 192.168.1.105 (Microsoft Terminal Services)</span></div>
+                <div class="terminal-line"><span class="term-warning">[WARNING] Weak cipher suites detected on HTTPS service (192.168.1.1:443)</span></div>
+                <div class="terminal-line"><span class="term-command">> _</span></div>
+            </div>
+            
+            <div class="control-group" style="margin-top: 20px;">
+                <label for="customCommand"><i class="fas fa-code"></i> Execute Custom Command</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="customCommand" placeholder="Enter pentest command...">
+                    <button style="flex-shrink: 0;"><i class="fas fa-paper-plane"></i> Run</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Authorized Penetration Testing Framework v2.4 | Remember: Only use on systems you own or have explicit written permission to test</p>
+            <p>All activities are logged and monitored for compliance purposes</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                tab.classList.add('active');
+                
+                // Show corresponding content
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+        
+        // Button click handlers
+        document.getElementById('startScan').addEventListener('click', function() {
+            const terminal = document.getElementById('terminalOutput');
+            const progressBar = document.getElementById('scanProgress');
+            
+            // Add command to terminal
+            const commandLine = document.createElement('div');
+            commandLine.className = 'terminal-line';
+            commandLine.innerHTML = `<span class="term-command">> scan_network --target ${document.getElementById('targetRange').value} --type ${document.getElementById('scanType').value}</span>`;
+            terminal.appendChild(commandLine);
+            
+            // Simulate scanning process
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                progressBar.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    
+                    // Add completion message
+                    const successLine = document.createElement('div');
+                    successLine.className = 'terminal-line';
+                    successLine.innerHTML = '<span class="term-success">[SUCCESS] Network scan completed. 12 devices identified.</span>';
+                    terminal.appendChild(successLine);
+                    
+                    // Scroll to bottom
+                    terminal.scrollTop = terminal.scrollHeight;
+                }
+            }, 150);
+            
+            // Scroll to bottom
+            terminal.scrollTop = terminal.scrollHeight;
+        });
+        
+        document.getElementById('enumerateDevice').addEventListener('click', function() {
+            const terminal = document.getElementById('terminalOutput');
+            
+            // Add command to terminal
+            const commandLine = document.createElement('div');
+            commandLine.className = 'terminal-line';
+            commandLine.innerHTML = `<span class="term-command">> enumerate_device --target ${document.getElementById('deviceIP').value} --type ${document.getElementById('enumType').value}</span>`;
+            terminal.appendChild(commandLine);
+            
+            // Add sample output
+            setTimeout(() => {
+                const outputLines = [
+                    `[ENUM] Starting service enumeration on ${document.getElementById('deviceIP').value}`,
+                    `[ENUM] Found 7 open ports: 22, 80, 139, 443, 445, 3389, 5900`,
+                    `[SERVICE] SSH (OpenSSH 7.9p1) - No vulnerabilities detected`,
+                    `[SERVICE] SMB (Samba 4.9.5) - CVE-2019-1474 potential exposure`,
+                    `[ENUM] Completed enumeration in 2.4 seconds`
+                ];
+                
+                outputLines.forEach(line => {
+                    const lineEl = document.createElement('div');
+                    lineEl.className = 'terminal-line';
+                    if (line.includes('[SERVICE]')) {
+                        lineEl.innerHTML = `<span class="term-warning">${line}</span>`;
+                    } else if (line.includes('potential exposure')) {
+                        lineEl.innerHTML = `<span class="term-error">${line}</span>`;
+                    } else if (line.includes('Completed')) {
+                        lineEl.innerHTML = `<span class="term-success">${line}</span>`;
+                    } else {
+                        lineEl.innerHTML = `<span class="term-output">${line}</span>`;
+                    }
+                    terminal.appendChild(lineEl);
+                });
+                
+                // Scroll to bottom
+                terminal.scrollTop = terminal.scrollHeight;
+            }, 1000);
+        });
+        
+        document.getElementById('runExploit').addEventListener('click', function() {
+            const terminal = document.getElementById('terminalOutput');
+            
+            // Add command to terminal
+            const commandLine = document.createElement('div');
+            commandLine.className = 'terminal-line';
+            commandLine.innerHTML = `<span class="term-command">> check_vulnerabilities --target ${document.getElementById('targetExploit').value} --category ${document.getElementById('exploitType').value}</span>`;
+            terminal.appendChild(commandLine);
+            
+            // Add sample output
+            setTimeout(() => {
+                const outputLines = [
+                    `[VULN] Analyzing target ${document.getElementById('targetExploit').value}`,
+                    `[CHECK] Testing for Apache HTTP Server vulnerabilities...`,
+                    `[VULN DETECTED] CVE-2021-41773 Path Traversal - HIGH SEVERITY`,
+                    `[EXPLOIT] Module prepared: apache_path_traversal_exploit`,
+                    `[RECOMMENDATION] Update Apache HTTP Server to version >= 2.4.51`,
+                    `[STATUS] Vulnerability verification complete`
+                ];
+                
+                outputLines.forEach(line => {
+                    const lineEl = document.createElement('div');
+                    lineEl.className = 'terminal-line';
+                    if (line.includes('VULN DETECTED')) {
+                        lineEl.innerHTML = `<span class="term-error">${line}</span>`;
+                    } else if (line.includes('RECOMMENDATION')) {
+                        lineEl.innerHTML = `<span class="term-warning">${line}</span>`;
+                    } else if (line.includes('STATUS')) {
+                        lineEl.innerHTML = `<span class="term-success">${line}</span>`;
+                    } else {
+                        lineEl.innerHTML = `<span class="term-output">${line}</span>`;
+                    }
+                    terminal.appendChild(lineEl);
+                });
+                
+                // Scroll to bottom
+                terminal.scrollTop = terminal.scrollHeight;
+            }, 1500);
+        });
+        
+        // Execute custom command
+        document.querySelector('.control-group button').addEventListener('click', function() {
+            const command = document.getElementById('customCommand').value;
+            if (!command) return;
+            
+            const terminal = document.getElementById('terminalOutput');
+            
+            // Add command to terminal
+            const commandLine = document.createElement('div');
+            commandLine.className = 'terminal-line';
+            commandLine.innerHTML = `<span class="term-command">> ${command}</span>`;
+            terminal.appendChild(commandLine);
+            
+            // Add response
+            setTimeout(() => {
+                const responseLine = document.createElement('div');
+                responseLine.className = 'terminal-line';
+                responseLine.innerHTML = '<span class="term-output">[RESPONSE] Command executed successfully. See full results in reports panel.</span>';
+                terminal.appendChild(responseLine);
+                
+                // Reset input
+                document.getElementById('customCommand').value = '';
+                
+                // Scroll to bottom
+                terminal.scrollTop = terminal.scrollHeight;
+            }, 800);
+        });
+    </script>
+</body>
+</html>
